@@ -1,0 +1,15 @@
+RESOURCES = {
+    "users": "users",
+    "classes": "classes",
+    "class_members": "class_members",
+    "questions": "questions",
+    "question_answer_keys": "question_answer_keys",
+    "exams": "exams",
+    "exam_questions": "exam_questions",
+    "assignments": "assignments",
+    "assignment_classes": "assignment_classes",
+    "attempts": "attempts",
+    "answers": "answers",
+    "cheating_events": "cheating_events",
+    "results": "results",
+}

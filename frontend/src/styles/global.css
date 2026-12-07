@@ -1,0 +1,113 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  font-family: Arial, sans-serif;
+  background: #f5f6f8;
+}
+
+.app-layout {
+  min-height: 100vh;
+}
+
+.app-sider {
+  border-right: 1px solid #f0f0f0;
+}
+
+.brand {
+  height: 100px;
+  padding: 22px 20px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.brand h4 {
+  margin: 0 0 4px !important;
+}
+
+.app-menu {
+  border-inline-end: none !important;
+  padding-top: 12px;
+}
+
+.app-header {
+  background: #fff;
+  border-bottom: 1px solid #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+}
+
+.app-header h5 {
+  margin: 0 !important;
+}
+
+.app-content {
+  padding: 24px;
+}
+
+.stat-icon {
+  font-size: 28px;
+  margin-bottom: 16px;
+  color: #1677ff;
+}
+
+.login-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: #f5f6f8;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+}
+
+@media (max-width: 768px) {
+  .app-content {
+    padding: 16px;
+  }
+
+  .app-header {
+    padding: 0 16px;
+  }
+}
+
+/* =========================
+   HEADER - DARK MODE
+========================= */
+
+.dark .app-header {
+  background-color: #141414 !important;
+  color: #ffffff !important;
+}
+
+.dark .app-header h5,
+.dark .app-header .ant-typography {
+  color: #ffffff !important;
+}
+
+.dark .app-header .ant-avatar {
+  background-color: #1677ff !important;
+  color: #ffffff !important;
+}
+
+/* =========================
+   HEADER - LIGHT MODE
+========================= */
+
+.light .app-header {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+.light .app-header h5,
+.light .app-header .ant-typography {
+  color: #000000 !important;
+}
