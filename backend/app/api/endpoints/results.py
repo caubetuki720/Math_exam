@@ -4,6 +4,7 @@ from app.core.permissions import get_current_user
 from app.repositories.resource_repository import resource_repository
 from app.services.exam_service import exam_service
 from app.services.question_answer_key_service import question_answer_key_service
+from app.services.cheating_event_service import cheating_event_service
 
 
 router = APIRouter(prefix="/api/results", tags=["Results"])
@@ -289,5 +290,40 @@ async def get_attempt_review(
                 "title": assignment.get("title"),
             },
             "questions": reviewed,
+            "monitoring": {
+                "events": [
+                    {
+                        "id": _id(event),
+                        "event_id": event.get("event_id"),
+                        "event_type": event.get("event_type"),
+                        "client_timestamp": event.get("client_timestamp"),
+                        "occurred_at": event.get("occurred_at"),
+                        "details": event.get("details") or {},
+                        "reviewed": bool(event.get("reviewed")),
+                        "reviewed_at": event.get("reviewed_at"),
+                    }
+                    for event in await cheating_event_service.get_for_attempt(attempt_id)
+                ],
+            },
         },
     }
+
+
+@router.post("/attempts/{attempt_id}/monitoring/review")
+async def mark_monitoring_report_reviewed(
+    attempt_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    if current_user["role"] not in ("admin", "teacher"):
+        raise HTTPException(status_code=403, detail="Chỉ giáo viên mới được xác nhận báo cáo!")
+
+    attempt = next(
+        (item for item in await _all("attempts") if _id(item) == str(attempt_id)),
+        None
+    )
+    if not attempt:
+        raise HTTPException(status_code=404, detail="Không tìm thấy lượt làm bài!")
+
+    await _authorize_assignment(attempt.get("assignment_id"), current_user)
+    result = await cheating_event_service.mark_reviewed(attempt_id, current_user["id"])
+    return {"message": "Đã đánh dấu báo cáo giám sát đã xem!", "data": result}

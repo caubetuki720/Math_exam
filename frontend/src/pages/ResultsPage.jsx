@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Button, Card, Col, Descriptions, Empty, Input, Modal, Row, Select,
+  Alert, Button, Card, Col, Descriptions, Empty, Input, Modal, Row, Select,
   Space, Spin, Statistic, Table, Tag, Typography, message,
 } from "antd";
 import { ReloadOutlined, SearchOutlined, TrophyOutlined, TeamOutlined, CheckCircleOutlined, EyeOutlined } from "@ant-design/icons";
@@ -15,6 +15,13 @@ const statusLabels = {
   not_started: "Chưa bắt đầu",
 };
 const getError = (error) => error?.response?.data?.detail || error?.message || "Không thể tải dữ liệu";
+const eventLabels = {
+  tab_hidden: "Chuyển sang tab khác / ẩn trang",
+  window_blur: "Cửa sổ mất tiêu điểm",
+  fullscreen_exit: "Thoát toàn màn hình",
+  marker_missing: "Điểm giám sát không còn hiển thị",
+  copy_attempt: "Thao tác sao chép trong vùng câu hỏi",
+};
 
 export default function ResultsPage() {
   const [rows, setRows] = useState([]);
@@ -25,6 +32,7 @@ export default function ResultsPage() {
   const [reviewOpen, setReviewOpen] = useState(false);
   const [reviewLoading, setReviewLoading] = useState(false);
   const [review, setReview] = useState(null);
+  const [reviewSaving, setReviewSaving] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -71,6 +79,21 @@ export default function ResultsPage() {
       setReviewOpen(false);
     } finally {
       setReviewLoading(false);
+    }
+  };
+
+  const markMonitoringReviewed = async () => {
+    if (!review?.attempt?.id) return;
+    setReviewSaving(true);
+    try {
+      await api.post(`/results/attempts/${review.attempt.id}/monitoring/review`);
+      const response = await api.get(`/results/attempts/${review.attempt.id}`);
+      setReview(response.data?.data || null);
+      message.success("Đã đánh dấu báo cáo giám sát đã xem.");
+    } catch (error) {
+      message.error(getError(error));
+    } finally {
+      setReviewSaving(false);
     }
   };
 
@@ -154,6 +177,26 @@ export default function ResultsPage() {
               <Descriptions.Item label="Trạng thái">{statusLabels[review.attempt?.status] || review.attempt?.status}</Descriptions.Item>
             </Descriptions>
             <Table rowKey="question_id" columns={reviewColumns} dataSource={review.questions || []} pagination={false} scroll={{ x: 850 }} />
+            <div style={{ marginTop: 24 }}>
+              <Space style={{ width: "100%", justifyContent: "space-between", marginBottom: 12 }} wrap>
+                <Title level={4} style={{ margin: 0 }}>Báo cáo giám sát</Title>
+                {(review.monitoring?.events || []).some((event) => !event.reviewed) && (
+                  <Button type="primary" loading={reviewSaving} onClick={markMonitoringReviewed}>Đánh dấu đã xem</Button>
+                )}
+              </Space>
+              <Alert type="info" showIcon style={{ marginBottom: 12 }}
+                message="Các mục dưới đây là sự kiện kỹ thuật được ghi nhận, không tự động kết luận học sinh gian lận hoặc ảnh hưởng điểm số." />
+              {(review.monitoring?.events || []).length ? (
+                <Table rowKey={(event) => event.id || event.event_id}
+                  dataSource={review.monitoring.events} pagination={{ pageSize: 5 }} size="small"
+                  scroll={{ x: 650 }} columns={[
+                    { title: "Sự kiện", dataIndex: "event_type", key: "event_type", render: (value) => eventLabels[value] || value },
+                    { title: "Thời điểm", dataIndex: "occurred_at", key: "occurred_at", render: (value) => value ? dayjs(value).format("DD/MM/YYYY HH:mm:ss") : "—" },
+                    { title: "Chi tiết", dataIndex: "details", key: "details", render: (value) => value?.marker ? `Điểm ${value.marker}` : value?.source || "—" },
+                    { title: "Xem xét", dataIndex: "reviewed", key: "reviewed", render: (value) => <Tag color={value ? "success" : "warning"}>{value ? "Đã xem" : "Chưa xem"}</Tag> },
+                  ]} />
+              ) : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Chưa ghi nhận sự kiện giám sát" />}
+            </div>
           </>
         ) : <Empty description="Không có dữ liệu bài làm" />}
       </Modal>

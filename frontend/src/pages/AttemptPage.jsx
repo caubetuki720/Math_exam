@@ -6,6 +6,7 @@ import {
 } from "antd";
 import { ClockCircleOutlined, SendOutlined } from "@ant-design/icons";
 import api from "../services/api";
+import AntiCheatMonitor from "../components_AntiCheatMonitor";
 
 const { Title, Text, Paragraph } = Typography;
 const getError = (error) => error?.response?.data?.detail || error?.message || "Có lỗi xảy ra";
@@ -137,6 +138,7 @@ export default function AttemptPage() {
 
   return (
     <div>
+      <AntiCheatMonitor attemptId={attemptId} active={isActive} />
       <Space align="center" style={{ width: "100%", justifyContent: "space-between", marginBottom: 16 }}>
         <div><Title level={2}>Làm bài kiểm tra</Title><Text type="secondary">Câu trả lời được lưu lên máy chủ khi bạn chọn hoặc nhập đáp án.</Text></div>
         <Tag color={isActive ? "processing" : "success"}>{isActive ? "Đang làm bài" : "Đã kết thúc"}</Tag>
@@ -156,7 +158,7 @@ export default function AttemptPage() {
         const type = q.type || q.question_type;
         const value = answers[qid];
         return (
-          <Card key={qid} title={`Câu ${index + 1}`} extra={<Text type="secondary">{item.score ?? "—"} điểm</Text>} style={{ marginBottom: 16 }}>
+          <Card key={qid} className="exam-question-card" title={`Câu ${index + 1}`} extra={<Text type="secondary">{item.score ?? "—"} điểm</Text>} style={{ marginBottom: 16 }}>
             <Paragraph>{getQuestionText(q)}</Paragraph>
             {type === "multiple_choice" && (
               <Radio.Group disabled={!isActive || savingId === qid} value={value || undefined}

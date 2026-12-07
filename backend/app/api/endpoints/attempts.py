@@ -3,6 +3,8 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from app.core.permissions import get_current_user
 from app.schemas.answer import AnswerCreate
+from app.schemas.cheating_event import CheatingEventBatch
+from app.services.cheating_event_service import cheating_event_service
 from app.services.attempt_service import attempt_service
 
 
@@ -98,3 +100,32 @@ async def submit_attempt(
         attempt_id,
         student_id
     )
+
+
+@router.post("/{attempt_id}/events")
+async def record_monitoring_events(
+    attempt_id: str,
+    payload: CheatingEventBatch,
+    current_user=Depends(get_current_user)
+):
+    student_id = get_student_id(current_user)
+    attempt = await attempt_service._get_attempt(attempt_id)
+    await attempt_service._check_student(attempt, student_id)
+
+    # Cho phép đồng bộ hàng đợi trong thời gian ngắn sau khi nộp/hết giờ.
+    from datetime import datetime, timedelta, timezone
+    submitted_at = attempt.get("submitted_at")
+    if attempt.get("status") != "in_progress" and submitted_at:
+        try:
+            submitted = datetime.fromisoformat(str(submitted_at).replace("Z", "+00:00"))
+            if submitted.tzinfo is None:
+                submitted = submitted.replace(tzinfo=timezone.utc)
+            if datetime.now(timezone.utc) - submitted > timedelta(minutes=10):
+                raise HTTPException(status_code=409, detail="Thời gian đồng bộ báo cáo đã kết thúc!")
+        except ValueError:
+            raise HTTPException(status_code=409, detail="Không xác định được thời điểm nộp bài!")
+    elif attempt.get("status") != "in_progress":
+        raise HTTPException(status_code=409, detail="Lượt làm bài đã kết thúc!")
+
+    result = await cheating_event_service.record_batch(attempt, payload.events)
+    return {"message": "Đã tiếp nhận báo cáo giám sát!", "data": result}

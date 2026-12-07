@@ -111,3 +111,29 @@ body {
 .light .app-header .ant-typography {
   color: #000000 !important;
 }
+/* Fixed exam-integrity markers; they never intercept taps or clicks. */
+.anti-cheat-markers {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  pointer-events: none;
+  user-select: none;
+}
+
+.anti-cheat-marker {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #111;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+}
+
+.anti-cheat-marker.top-left { top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); }
+.anti-cheat-marker.top-right { top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); }
+.anti-cheat-marker.bottom-left { bottom: max(8px, env(safe-area-inset-bottom)); left: max(8px, env(safe-area-inset-left)); }
+.anti-cheat-marker.bottom-right { bottom: max(8px, env(safe-area-inset-bottom)); right: max(8px, env(safe-area-inset-right)); }
+
+@media (max-width: 600px) {
+  .anti-cheat-marker { width: 6px; height: 6px; }
+}
